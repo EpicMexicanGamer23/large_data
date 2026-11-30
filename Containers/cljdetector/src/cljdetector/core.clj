@@ -8,12 +8,10 @@
 (def source-dir (or (System/getenv "SOURCEDIR") "/tmp"))
 (def source-type #".*\.java")
 
-;; MONITORTOOL: Updated ts-println to also store the message in the database.
 (defn ts-println [& args]
   (let [timestamp (.toString (java.time.LocalDateTime/now))
-        message (clojure.string/join " " (map str args))]
+        message (string/join " " (map str args))]
     (println timestamp args)
-    ;; Store the message in the database for later retrieval and analysis.
     (storage/addUpdate! {:timestamp timestamp :message message})))
 
 (defn maybe-clear-db [args]
