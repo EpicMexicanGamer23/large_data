@@ -31,13 +31,36 @@
             <thead>
               <tr>
                 <th scope="col">Collection</th>
-                <th scope="col">Units added</th>
-                <th scope="col">Units / second</th>
-                <th scope="col">Seconds / unit</th>
+                <th scope="col">Count delta</th>
+                <th scope="col">Units added / second</th>
+                <th scope="col">Seconds / added unit</th>
+                <th scope="col">Units removed / second</th>
+                <th scope="col">Seconds / removed unit</th>
                 <th scope="col">Trend fit</th>
               </tr>
             </thead>
             <tbody id="intervals"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="derived-heading">
+        <h2 id="derived-heading">Derived metrics and stage timings</h2>
+        <div id="derived-metrics" class="count-grid"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Stage</th>
+                <th scope="col">Status</th>
+                <th scope="col">Elapsed</th>
+                <th scope="col">Output units</th>
+                <th scope="col">Candidates removed</th>
+                <th scope="col">Seconds / unit</th>
+                <th scope="col">Seconds / candidate removed</th>
+              </tr>
+            </thead>
+            <tbody id="stage-metrics"></tbody>
           </table>
         </div>
       </section>

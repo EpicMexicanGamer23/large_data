@@ -3,16 +3,19 @@ const express = require("express");
 const { MongoClient } = require("mongodb");
 const { Monitor, toCsv } = require("./monitor");
 
+// Define the port, polling interval, database name, and MongoDB URI from environment variables or use default values.
 const port = Number(process.env.PORT || 3000);
 const pollIntervalMs = Number(process.env.POLL_INTERVAL || 5000);
 const databaseName = process.env.DBNAME || "cloneDetector";
 const mongoUri = process.env.MONGODB_URI
   || `mongodb://${process.env.DBHOST || "localhost"}:${Number(process.env.DBPORT || 27017)}`;
 
+// Validate the port number to ensure it is a safe integer within the valid range for TCP/UDP ports.
 if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
   throw new RangeError("PORT must be an integer between 1 and 65535");
 }
 
+// Create a MongoDB client and a Monitor instance to handle database interactions and monitoring.
 const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });
 let clientConnected = false;
 let connectionPromise = null;
@@ -37,12 +40,13 @@ const monitor = new Monitor({
 });
 const app = express();
 
+// Helper function to wrap asynchronous route handlers and catch errors.
 function asyncRoute(handler) {
   return (request, response, next) => {
     Promise.resolve(handler(request, response, next)).catch(next);
   };
 }
-
+// Define the /api/health endpoint to check the health of the monitor and return its status.
 app.get("/api/health", (_request, response) => {
   response.status(monitor.connected ? 200 : 503).json({
     ok: monitor.connected,
@@ -50,7 +54,7 @@ app.get("/api/health", (_request, response) => {
     lastError: monitor.lastError,
   });
 });
-
+// Define the /api/snapshot endpoint to retrieve a snapshot of the monitor's current state.
 app.get("/api/snapshot", asyncRoute(async (_request, response) => {
   const snapshot = await monitor.getSnapshot();
   response.status(snapshot.connected ? 200 : 503).json(snapshot);
@@ -79,6 +83,7 @@ app.use((error, _request, response, _next) => {
   response.status(500).json({ error: "Monitor request failed" });
 });
 
+// Start the server and begin monitoring, logging the port and polling interval for reference.
 const server = app.listen(port, () => {
   console.log(`MonitorTool listening on port ${port}; polling every ${pollIntervalMs} ms`);
 });
