@@ -9,6 +9,7 @@
 (def source-type #".*\.java")
 
 (defn ts-println [& args]
+  ;; MONITORTOOL: Print timestamped messages and store them in the database.
   (let [timestamp (.toString (java.time.LocalDateTime/now))
         message (string/join " " (map str args))]
     (println timestamp args)

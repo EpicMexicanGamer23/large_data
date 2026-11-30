@@ -7,11 +7,11 @@
 (def DEFAULT-DBHOST "localhost")
 (def dbname "cloneDetector")
 (def partition-size 100)
-(def chunk-partition-size 1000) ;; Updated from 100 to 1000 to reduce the number of database calls when storing chunks.
+(def chunk-partition-size 1000) ;; MONITORTOOL: Updated from 100 to 1000 to reduce the number of database calls when storing chunks.
 (def hostname (or (System/getenv "DBHOST") DEFAULT-DBHOST))
 (def collnames ["files"  "chunks" "candidates" "clones" "statusUpdates"])
 
-;; Store status updates in statusUpdates collection in the database.
+;; MONITOR Store status updates in statusUpdates collection in the database.
 ;; Each update is a map with keys :timestamp and :message.
 (defn addUpdate! [update]
   (let [conn (mg/connect {:host hostname})
@@ -49,6 +49,7 @@
   (let [conn (mg/connect {:host hostname})        
         db (mg/get-db conn dbname)
         collname "chunks"
+        ;; MONITORTOOL: Partition chunks into larger groups to reduce the number of database calls.
         chunk-parted (partition-all chunk-partition-size (flatten chunks))]
     (doseq [chunk-group chunk-parted]
       (mc/insert-batch db collname (map identity chunk-group)))))
@@ -58,6 +59,7 @@
         db (mg/get-db conn dbname)
         collname "clones"
         clones-parted (partition-all partition-size clones)]
+        ;; MONITORTOOL: Log the number of clones being stored in the database for monitoring purposes.
     (addUpdate! {:timestamp (.toString (java.time.LocalDateTime/now)) :message (str "Storing " (count clones) " clones in database...")})
     (doseq [clone-group clones-parted]
       (mc/insert-batch db collname (map identity clone-group)))))
@@ -74,6 +76,7 @@
                                                :endLine "$endLine"}}}}
                    {$match {:numberOfInstances {$gt 1}}}
                    {"$out" "candidates"}])
+    ;; MONITORTOOL: Ensure an index on the candidates collection for efficient retrieval of overlapping candidates.
     (mc/ensure-index db "candidates" (array-map "instances.fileName" 1))))
 
 
